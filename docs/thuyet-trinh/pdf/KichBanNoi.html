@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Kịch bản nói</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<h1>Kịch bản nói theo từng slide</h1>
+<p class="sub">Phân hệ đóng học phí iBanking · CS504070 · Lê Minh Đăng 520K0108 · Bùi Quang Huy 523V0002</p>
+
+<p>Trình bày khoảng 5 phút (slide 1–13), demo 5 phút (slide 14; slide 15–18 là kết quả đã chạy, dùng khi demo trực tiếp gặp sự cố hoặc để tóm tắt), hỏi đáp 5 phút (slide 19). Lời nói bên dưới là ý chính, không cần đọc thuộc. Dòng có mũi tên là việc cần làm hoặc chỗ cần chỉ. Khung "Vì sao chọn sơ đồ này" để trả lời khi thầy hỏi về cách chọn sơ đồ. Từ slide 3, dòng chữ nhỏ dưới tiêu đề là ý chính của slide: nói câu đó trước, rồi mới vào chi tiết.</p>
+
+<h2>Phần 1 · Tổng quan</h2>
+
+<div class="slide"><div class="slide-head"><b>1. Bìa</b><span>15 giây</span></div>
+<p>Em chào thầy. Nhóm em gồm Lê Minh Đăng, MSSV 520K0108, và Bùi Quang Huy, MSSV 523V0002. Đề tài của nhóm là phân hệ đóng học phí của ứng dụng iBanking, xây theo kiến trúc microservices.</p>
+<p>Nhóm em trình bày khoảng năm phút, sau đó demo trực tiếp, có cả các tình huống xử lý đồng thời.</p>
+</div>
+
+<div class="slide"><div class="slide-head"><b>2. Bài toán</b><span>40 giây</span></div>
+<p>Người dùng iBanking dùng số dư tài khoản để đóng học phí cho một sinh viên TDTU, có thể là chính mình hoặc người khác. Chỉ được đóng toàn bộ khoản, không đóng một phần.</p>
+<p>Năm chức năng: đăng nhập, nhập MSSV để tự tra cứu học phí, xác nhận thanh toán, nhập OTP gửi qua email, xem lịch sử và nhận email xác nhận. Luồng chính không khó; cái khó nằm ở mục 5 của đề là xử lý đồng thời, phần kỹ thuật nhóm em tập trung vào đó.</p>
+<p class="cue">Chỉ lần lượt năm biểu tượng.</p>
+</div>
+
+<h2>Phần 2 · Phân tích và thiết kế</h2>
+
+<div class="slide"><div class="slide-head"><b>3. Use Case</b><span>25 giây</span></div>
+<p>Có hai tác nhân: người dùng là người nộp tiền, hệ thống email là tác nhân phụ bên ngoài. Use case trung tâm là Thanh toán học phí; nó include Tra cứu theo MSSV và Xác thực OTP vì thiếu một trong hai thì không có giao dịch. Gửi lại OTP và Huỷ giao dịch là extend, chỉ xảy ra khi người dùng chủ động bấm.</p>
+<div class="why"><b>Vì sao chọn sơ đồ này.</b> Use Case nhìn hệ thống từ phía người dùng: ai dùng, dùng để làm gì, ranh giới hệ thống ở đâu. Đề yêu cầu tối thiểu sơ đồ này ở mục phân tích nghiệp vụ.<br>
+<b>Vì sao cần có.</b> Nó chốt phạm vi trước khi thiết kế: không có chức năng đăng ký, email là hệ thống ngoài chứ không phải một phần của phân hệ. Quan hệ include/extend cho thấy bước nào bắt buộc (tra cứu, OTP) và bước nào tuỳ chọn (gửi lại, huỷ), sau này khớp thẳng với các API. Nhóm không dùng sơ đồ hoạt động ở bước này vì nó mô tả trình tự từng bước, không cho thấy phạm vi chức năng.</div>
+</div>
+
+<div class="slide"><div class="slide-head"><b>4. ERD</b><span>30 giây</span></div>
+<p>ERD được vẽ theo từng database, mỗi khung là database của một service. Nét liền là khoá ngoại thật trong cùng database. Nét đứt là tham chiếu giữa hai service, ví dụ PAYMENTS giữ payer_id của USERS nhưng không có FOREIGN KEY, vì PostgreSQL không ràng buộc được giữa hai database.</p>
+<p>PAYMENTS chép lại tên sinh viên, học kỳ và số tiền vì lịch sử giao dịch là chứng từ.</p>
+<div class="why"><b>Vì sao chọn sơ đồ này.</b> Đề yêu cầu ERD. Nhóm vẽ ERD nhóm theo database vì kiến trúc là database-per-service: sơ đồ phải cho thấy bảng nào thuộc service nào, chỗ nào có khoá ngoại thật, chỗ nào chỉ là tham chiếu logic.<br>
+<b>Vì sao cần có.</b> Các ràng buộc vẽ trên ERD (UNIQUE, CHECK, khoá ngoại) chính là thứ chặn các tình huống đồng thời ở phần sau. Một ERD gộp chung tất cả bảng sẽ che mất ranh giới service và khiến người xem tưởng có thể JOIN giữa các service.</div>
+<p class="cue">Chỉ chú thích nét liền, nét đứt ở cuối hình, rồi chỉ bảng PAYMENTS và một đường nét đứt.</p>
+</div>
+
+<div class="slide"><div class="slide-head"><b>5. Kiến trúc Microservices</b><span>30 giây</span></div>
+<p>Hệ thống có một API Gateway và năm service, mỗi service một database PostgreSQL riêng. Trình duyệt chỉ gọi gateway ở cổng 8000; gateway kiểm tra JWT rồi chuyển request vào service phía sau. Bốn service identity, account, tuition, notification không gọi nhau; chỉ payment-service gọi sang các service khác (các mũi tên đậm), nó là nơi điều phối.</p>
+<div class="why"><b>Vì sao chọn sơ đồ này.</b> Đề yêu cầu Microservices Architecture Diagram. Nhóm chọn dạng sơ đồ khối theo tầng (client, gateway, service, database, hệ thống ngoài) vì nó trả lời đúng ba câu đề hỏi: có những service nào, mỗi service giữ dữ liệu gì, và chúng giao tiếp ra sao.<br>
+<b>Vì sao cần có.</b> Nhìn sơ đồ là thấy chỉ có một cửa vào và một điểm điều phối duy nhất, điều mà văn bản phải giải thích dài. Nhóm không dùng deployment diagram vì bản demo chạy trên một máy, các node vật lý không mang thêm thông tin.</div>
+</div>
+
+<div class="slide"><div class="slide-head"><b>6. Trách nhiệm từng service</b><span>20 giây</span></div>
+<p>Nhóm tách theo dữ liệu mà mỗi service sở hữu: identity lo đăng nhập và JWT, account giữ số dư và là nơi duy nhất được trừ tiền, tuition giữ học phí và giữ chỗ, payment tạo giao dịch, sinh OTP, chạy saga và giữ lịch sử, notification gửi email. Mỗi service là một file <code>services/tên/main.py</code>.</p>
+</div>
+
+<h2>Phần 3 · Giải pháp kỹ thuật</h2>
+
+<div class="slide"><div class="slide-head"><b>7. Luồng thanh toán</b><span>30 giây</span></div>
+<p>Các service gọi nhau bằng REST đồng bộ vì người dùng đang chờ kết quả. JWT chỉ kiểm ở gateway; gateway chuyển id người dùng bằng header X-User-Id, và mọi service đòi X-Internal-Key để client không tự đặt header giả. Một lần thanh toán sửa ba database nên nhóm dùng saga: payment-service gọi từng bước, bước sau lỗi thì hoàn tiền.</p>
+<div class="why"><b>Vì sao chọn sơ đồ này.</b> Sơ đồ tuần tự (sequence diagram) cho thấy ai gọi ai, theo thứ tự thời gian nào, và khi lỗi thì nhánh nào chạy (khung alt). Sơ đồ kiến trúc chỉ cho biết các service nối với nhau, không cho biết thứ tự gọi.<br>
+<b>Vì sao cần có.</b> Saga chỉ hiểu được khi thấy thứ tự: giữ chỗ trước, trừ tiền sau, đánh dấu đã thanh toán cuối cùng, và bù trừ đi ngược lại. Nhóm chọn sequence thay vì sơ đồ hoạt động vì sơ đồ hoạt động không thể hiện rõ service nào nhận từng lời gọi.</div>
+</div>
+
+<div class="slide"><div class="slide-head"><b>8. OTP</b><span>25 giây</span></div>
+<p>Bốn ràng buộc OTP đều đẩy xuống database. Database lưu HMAC của mã, không lưu mã gốc; chỉ mục UNIQUE trên mã băm của các OTP đang hiệu lực bảo đảm không trùng. Hạn 5 phút nằm ở cột expires_at. Dùng một lần: khi xác nhận nhóm khoá dòng giao dịch, lần bấm sau thấy OTP đã USED và bị từ chối. Sai 5 lần thì huỷ giao dịch.</p>
+</div>
+
+<div class="slide"><div class="slide-head"><b>9. Đồng thời 1: một tài khoản, nhiều giao dịch</b><span>25 giây</span></div>
+<p>Hai lớp chặn. Lớp một: mỗi tài khoản chỉ một giao dịch dở dang, nhờ chỉ mục UNIQUE có điều kiện. Lớp hai là lớp quyết định: account-service khoá dòng tài khoản bằng SELECT FOR UPDATE rồi mới đọc số dư, các lệnh trừ tiền phải xếp hàng. Thử thật: mười lệnh trừ 3 triệu cùng lúc trên tài khoản 8 triệu của Trần C, đúng hai lệnh qua.</p>
+</div>
+
+<div class="slide"><div class="slide-head"><b>10. Đồng thời 2: nhiều người, một MSSV</b><span>25 giây</span></div>
+<p>Nhóm giữ chỗ khoản học phí ngay lúc tạo giao dịch bằng một câu UPDATE có điều kiện: kiểm tra và ghi trong một lệnh, PostgreSQL khoá dòng, người đến sau cập nhật 0 dòng và nhận lỗi 409, không mất tiền. Chốt chặn cuối là cột paid_by_payment có UNIQUE. Script cho cả ba người cùng đóng một khoản, chỉ một người giữ được chỗ. Lát nữa demo thêm trên giao diện với MSSV 523V0002.</p>
+</div>
+
+<div class="slide"><div class="slide-head"><b>11. Đồng thời 3: chặn thanh toán trùng ở đâu</b><span>30 giây</span></div>
+<p>Slide này gom lại các chốt chặn trùng theo đường đi của một giao dịch, từ trái sang phải. Bước một, tạo giao dịch: mỗi tài khoản chỉ một giao dịch dở dang, nằm ở chỉ mục UNIQUE trong db/payment.sql; mở thêm thì nhận 409 PAYMENT_IN_PROGRESS. Bước hai, giữ chỗ học phí: câu UPDATE có điều kiện ở tuition-service, người đến sau nhận TUITION_IN_PROGRESS. Bước ba, xác nhận OTP: khoá dòng giao dịch bằng FOR UPDATE và chuyển OTP sang USED, bấm lần hai nhận PAYMENT_NOT_PENDING; người khác dùng mã giao dịch của mình thì nhận 404. Bước bốn, trừ tiền: UNIQUE trên cặp payment_id và loại bút toán, nên saga có chạy lại cũng không trừ thêm. Kết quả: một khoản học phí chỉ PAID một lần, một mã giao dịch chỉ trừ tiền một lần.</p>
+<p class="cue">Chỉ lần lượt bốn ô từ trái sang phải; tên file dưới mỗi ô là chỗ mở code nếu thầy hỏi.</p>
+</div>
+
+<div class="slide"><div class="slide-head"><b>12. Saga và trạng thái giao dịch</b><span>30 giây</span></div>
+<p>Bên trái là ba bước saga và hai cơ chế khôi phục: bước cuối lỗi thì hoàn tiền; service lỗi giữa chừng thì giao dịch đứng ở PROCESSING và tiến trình nền chạy lại sau 30 giây. Mọi bước idempotent theo mã giao dịch nên chạy lại không trừ tiền hai lần. Bên phải là vòng đời giao dịch với sáu trạng thái.</p>
+<div class="why"><b>Vì sao chọn sơ đồ này.</b> Sơ đồ trạng thái (state machine) hợp với một đối tượng có vòng đời rõ: giao dịch đi từ PENDING_OTP qua PROCESSING tới một trong bốn trạng thái cuối. Mỗi mũi tên là một quy tắc nghiệp vụ: OTP đúng, OTP hết hạn, sai 5 lần, người dùng huỷ, saga thành công hay thất bại.<br>
+<b>Vì sao cần có.</b> Cột <code>payments.status</code> quyết định ai được làm gì: chỉ mục chống trùng chỉ áp cho PENDING_OTP và PROCESSING, API xác nhận chỉ nhận giao dịch đang PENDING_OTP. Sơ đồ còn chứng minh không có trạng thái treo: nhánh nào cũng về trạng thái cuối, kể cả khi service lỗi (vòng chạy lại ở PROCESSING).</div>
+</div>
+
+<div class="slide"><div class="slide-head"><b>13. Kết quả kiểm thử</b><span>15 giây</span></div>
+<p>23 test tích hợp đạt, chạy trên PostgreSQL thật, các luồng xuất phát cùng lúc. Bảng là bốn kịch bản đồng thời; lát nữa nhóm chạy trực tiếp. Em chuyển sang demo.</p>
+</div>
+
+<h2>Phần 4 · Demo, kết quả và hỏi đáp</h2>
+
+<div class="slide"><div class="slide-head"><b>14. Demo</b><span>5 phút</span></div>
+<p>Làm đúng các bước trong file Hướng dẫn chạy, mục 6. Vừa làm vừa nói ngắn:</p>
+<ul>
+<li><b>Tra cứu:</b> "Thông tin người nộp tiền lấy từ tài khoản, không sửa được. MSSV này đã đóng nên nút khoá. Học phí của bạn Thân Vũ Gia Khiêm là 21,5 triệu, tài khoản Lê Thị B chỉ có 20 triệu nên nút cũng khoá và ghi rõ lý do."</li>
+<li><b>Script:</b> "Dữ liệu demo chỉ có ba người nộp tiền. Script bắn request thật cùng lúc qua gateway: Nguyễn Văn A gửi năm yêu cầu một lúc, cả ba người cùng đóng một khoản, mười lệnh trừ tiền trên tài khoản Trần C. Mỗi kịch bản chỉ một request thắng, số dư không bao giờ âm. Script chạy trước vì kịch bản đầu cần A còn đủ tiền."</li>
+<li><b>Thanh toán:</b> "Tài khoản Nguyễn Văn A đóng học phí cho bạn Lê Minh Đăng, MSSV 520K0108. OTP về Gmail, có hạn 5 phút. Em nhập sai trước, hệ thống báo còn 4 lần. Nhập đúng thì số dư giảm, có email xác nhận, lịch sử có giao dịch mới."</li>
+<li><b>Hai người:</b> "Nguyễn Văn A và Lê Thị B cùng đóng cho bạn Bùi Quang Huy, MSSV 523V0002. Bên A bấm trước nên giữ được chỗ, bên B bị từ chối và không mất tiền. A huỷ thì B tự mở khoá và đóng được."</li>
+<li><b>Đóng cho người khác:</b> "Tài khoản Nguyễn Văn A đóng tiếp cho bạn Thân Vũ Gia Khiêm. Một người đóng được cho nhiều sinh viên, mỗi lần một giao dịch."</li>
+</ul>
+</div>
+
+<div class="slide"><div class="slide-head"><b>15. Ví dụ 1 · Lê Minh Đăng</b><span>dự phòng</span></div>
+<p>Đây là kết quả nhóm đã chạy trước. Nguyễn Văn A tra cứu 520K0108, thấy đúng tên Lê Minh Đăng và học phí 18.750.000 đồng. Nhập sai OTP một lần, hệ thống báo còn 4 lần; nhập lại đúng thì thanh toán thành công, số dư từ 50 triệu còn 31.250.000 đồng.</p>
+<p class="cue">Chỉ ảnh trái (thẻ học phí) rồi ảnh phải (biên lai).</p>
+</div>
+
+<div class="slide"><div class="slide-head"><b>16. Ví dụ 2 · Bùi Quang Huy</b><span>dự phòng</span></div>
+<p>Hai người cùng đóng cho 523V0002. Ảnh trái: Nguyễn Văn A đã giữ chỗ nên bên Lê Thị B hiện cảnh báo "đang được thanh toán trong một giao dịch khác" và bị từ chối, không mất tiền. Ảnh phải: A huỷ, B tự mở khoá và đóng thành công, số dư B còn 3.200.000 đồng.</p>
+</div>
+
+<div class="slide"><div class="slide-head"><b>17. Ví dụ 3 · Thân Vũ Gia Khiêm</b><span>dự phòng</span></div>
+<p>Học phí 524K0006 là 21.500.000 đồng. Ảnh trái: Lê Thị B không đủ số dư, số dư sau giao dịch âm và nút xác nhận khoá kèm lý do. Ảnh phải: Nguyễn Văn A đóng thay, số dư từ 31.250.000 còn 9.750.000 đồng.</p>
+</div>
+
+<div class="slide"><div class="slide-head"><b>18. Kết quả demo</b><span>15 giây</span></div>
+<p>Sau demo, cả ba khoản học phí chuyển sang PAID. Lịch sử của Nguyễn Văn A có hai giao dịch thành công và một giao dịch đã huỷ ở ví dụ 2; bên dưới là các giao dịch mẫu của chính A ở học kỳ trước, đủ trạng thái thành công, thất bại, hết hạn, đã huỷ. Số dư cuối khớp sổ cái: Nguyễn Văn A còn 9.750.000 đồng, Lê Thị B còn 3.200.000 đồng.</p>
+</div>
+
+<div class="slide"><div class="slide-head"><b>19. Hỏi đáp</b><span>5 phút</span></div>
+<p>Nhóm em cảm ơn thầy đã lắng nghe, nhóm em xin nhận câu hỏi.</p>
+<p class="cue">Thầy hỏi tới mã nguồn: mở đúng file theo bảng ở mục 8 của Hướng dẫn chạy.</p>
+</div>
+
+<h2>Phụ lục · Câu hỏi có thể gặp</h2>
+
+<div class="qa"><b>Vì sao vẽ những sơ đồ này mà không vẽ thêm?</b>Mỗi sơ đồ trả lời một câu hỏi khác nhau: Use Case là phạm vi, ERD là dữ liệu và ràng buộc, kiến trúc là các service và cách nối, tuần tự là thứ tự gọi trong saga, trạng thái là vòng đời giao dịch. Ba sơ đồ đầu đề bắt buộc; hai sơ đồ sau được thêm vì phần khó nhất của đề (transaction, đồng thời) không giải thích được bằng ba sơ đồ kia.</div>
+<div class="qa"><b>Vì sao chia thành năm service như vậy?</b>Chia theo dữ liệu mà mỗi bên sở hữu: tiền ở account, học phí ở tuition, giao dịch và OTP ở payment. Chỉ service sở hữu dữ liệu mới được sửa nó.</div>
+<div class="qa"><b>Mỗi service một database nhưng chạy chung một PostgreSQL?</b>Năm database tách riêng, không service nào kết nối vào database của service khác. Chạy chung một máy chủ chỉ để tiết kiệm tài nguyên khi demo; tách ra thì chỉ đổi chuỗi kết nối.</div>
+<div class="qa"><b>Sao không dùng message queue?</b>Người dùng đứng chờ kết quả nên gọi đồng bộ phản hồi ngay. Email xác nhận đã gửi ở luồng nền. Hướng phát triển là đưa email sang hàng đợi.</div>
+<div class="qa"><b>Sao không dùng two-phase commit?</b>2PC khoá tài nguyên ở cả ba database trong lúc chờ và gắn chặt các service với nhau. Saga chấp nhận trạng thái trung gian ngắn nhưng các service độc lập.</div>
+<div class="qa"><b>account-service chết giữa saga thì sao?</b>payment-service không biết lệnh trừ tiền đã chạy chưa nên giữ giao dịch ở PROCESSING. Tiến trình nền chạy lại saga sau 30 giây; các bước idempotent nên không trừ tiền hai lần.</div>
+<div class="qa"><b>Sao không nâng mức cô lập lên SERIALIZABLE?</b>SERIALIZABLE áp cho mọi transaction và huỷ transaction khi xung đột, phải viết code thử lại khắp nơi. Ở đây chỉ hai chỗ cần chặn ghi đè nên khoá đúng dòng đó là đủ.</div>
+<div class="qa"><b>Hai người bấm cùng lúc, ai thắng?</b>Người có câu UPDATE giữ chỗ được PostgreSQL cấp khoá dòng trước. Người sau chờ, đánh giá lại điều kiện trên dữ liệu mới, cập nhật 0 dòng.</div>
+<div class="qa"><b>OTP lưu thế nào? Sao không dùng bcrypt?</b>Lưu HMAC-SHA256 với khoá bí mật. Cần hàm băm cho cùng kết quả với cùng mã để chỉ mục UNIQUE chặn được mã trùng; bcrypt có salt ngẫu nhiên nên không làm được.</div>
+<div class="qa"><b>Client tự đặt X-User-Id để giả làm người khác?</b>Thiếu X-Internal-Key thì service trả 403. Mọi request phải qua gateway, và gateway luôn ghi đè X-User-Id bằng id lấy từ JWT.</div>
+<div class="qa"><b>Đã gặp lỗi đồng thời nào chưa?</b>Có. Bấm xác nhận năm lần cùng lúc thì lần thắng bị trả về PROCESSING và phải chờ tiến trình nền 30 giây, vì saga bỏ qua dòng đang bị một lần bấm trùng khoá trong tích tắc. Tiền không sai, chỉ chậm. Nhóm sửa cho request xác nhận chờ khoá và thêm test cho tình huống này.</div>
+<div class="qa"><b>Test thế nào?</b>23 test tích hợp. Pytest tự dựng cả sáu tiến trình trên database riêng, dùng máy chủ SMTP giả để đọc mã OTP từ chính email đã gửi. Các luồng trong test đồng thời xuất phát cùng lúc nhờ threading.Barrier.</div>
+</body>
+</html>

@@ -1,0 +1,59 @@
+# docker compose up --build   rồi mở http://localhost:8000
+# Cấu hình Gmail đọc từ file .env (SMTP_USER, SMTP_PASSWORD, SEED_EMAIL).
+x-service: &service
+  build: .
+  env_file: [.env]
+  environment: &env
+    PG_HOST: postgres
+    PG_PORT: "5432"
+    PG_USER: ibanking
+    PG_PASSWORD: ibanking
+    IDENTITY_URL: http://identity:8000
+    ACCOUNT_URL: http://account:8000
+    TUITION_URL: http://tuition:8000
+    PAYMENT_URL: http://payment:8000
+    NOTIFICATION_URL: http://notification:8000
+  depends_on:
+    seed:
+      condition: service_completed_successfully
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: ibanking
+      POSTGRES_PASSWORD: ibanking
+      POSTGRES_DB: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ibanking"]
+      interval: 2s
+      retries: 30
+
+  seed:
+    build: .
+    env_file: [.env]
+    environment: *env
+    command: python -m scripts.init_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  identity:
+    <<: *service
+    command: uvicorn services.identity.main:app --host 0.0.0.0 --port 8000
+  account:
+    <<: *service
+    command: uvicorn services.account.main:app --host 0.0.0.0 --port 8000
+  tuition:
+    <<: *service
+    command: uvicorn services.tuition.main:app --host 0.0.0.0 --port 8000
+  payment:
+    <<: *service
+    command: uvicorn services.payment.main:app --host 0.0.0.0 --port 8000
+  notification:
+    <<: *service
+    command: uvicorn services.notification.main:app --host 0.0.0.0 --port 8000
+  gateway:
+    <<: *service
+    command: uvicorn services.gateway.main:app --host 0.0.0.0 --port 8000
+    ports: ["8000:8000"]

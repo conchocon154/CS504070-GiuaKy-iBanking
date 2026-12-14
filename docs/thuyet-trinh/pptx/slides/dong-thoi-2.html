@@ -1,0 +1,19 @@
+<section id="dong-thoi-2" data-transition="fade" style="background:#F3F6F4;color:#1E3A32;font-family:'Be Vietnam Pro', Arial, sans-serif;padding:72px 96px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#5F7A70">03 · Đồng thời 2</p>
+<h2 style="font-size:64px;font-weight:700;line-height:1.15">Nhiều người, một MSSV</h2>
+<p style="font-size:30px;line-height:1.4;color:#4F6B61">Nhiều người cùng đóng cho một sinh viên thì chỉ một người được đi tiếp.</p>
+</div>
+<div style="display:flex;gap:32px;flex:1;align-items:center">
+<div style="flex:3;display:flex;flex-direction:column;gap:24px;padding:40px;background:#E6EDE9;border-radius:20px">
+<div style="display:flex;gap:20px;align-items:center"><svg width="56" height="56" viewBox="0 0 56 56" aria-label="Giữ chỗ"><g transform="scale(2.3333)" fill="none" stroke="#2F6B5A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></g></svg><h3 style="font-size:32px;font-weight:700">Giữ chỗ bằng 1 câu UPDATE</h3></div>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:26px;line-height:1.5;padding:28px;background:#1E3A32;color:#EEF3F0;border-radius:14px">UPDATE tuition_fees<br>SET locked_by_payment = :pid<br>WHERE status = 'UNPAID'<br>  AND locked_by_payment IS NULL</p>
+</div>
+<div style="flex:2;display:flex;flex-direction:column;gap:36px;justify-content:center">
+<div style="display:flex;gap:24px;align-items:center"><svg width="64" height="64" viewBox="0 0 64 64" aria-label="Bị từ chối"><g transform="scale(2.6667)" fill="none" stroke="#2F6B5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></g></svg><p style="font-size:30px;line-height:1.3">Người đến sau bị từ chối,<br>không mất tiền</p></div>
+<div style="display:flex;gap:24px;align-items:center"><svg width="64" height="64" viewBox="0 0 64 64" aria-label="Chốt chặn"><g transform="scale(2.6667)" fill="none" stroke="#2F6B5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></g></svg><p style="font-size:30px;line-height:1.3">Mỗi khoản chỉ ghi<br>PAID được một lần</p></div>
+</div>
+</div>
+<div style="display:flex;gap:20px;align-items:center"><svg width="48" height="48" viewBox="0 0 48 48" aria-label="Kết quả"><g transform="scale(2)" fill="none" stroke="#2F6B5A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></g></svg><p style="font-size:32px;font-weight:600">3 người cùng lúc → 1 giữ được chỗ</p></div>
+<aside>Kiểm tra và ghi trong một câu lệnh; người đến sau cập nhật 0 dòng.</aside>
+</section>

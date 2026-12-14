@@ -1,0 +1,16 @@
+<section id="giao-tiep" data-transition="fade" style="background:#F3F6F4;color:#1E3A32;font-family:'Be Vietnam Pro', Arial, sans-serif;padding:72px 96px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#5F7A70">03 · Giải pháp kỹ thuật</p>
+<h2 style="font-size:64px;font-weight:700;line-height:1.15">Luồng thanh toán</h2>
+<p style="font-size:30px;line-height:1.4;color:#4F6B61">Hai bước: tạo giao dịch và gửi OTP, sau đó xác nhận OTP rồi mới trừ tiền.</p>
+</div>
+<div style="display:flex;gap:56px;flex:1;align-items:center">
+<div style="flex:1;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;gap:28px;align-items:center"><svg width="64" height="64" viewBox="0 0 64 64" aria-label="REST qua gateway"><g transform="scale(2.6667)" fill="none" stroke="#2F6B5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></g></svg><div style="display:flex;flex-direction:column;gap:6px"><h3 style="font-size:32px;font-weight:700">REST qua gateway</h3><p style="font-size:26px;color:#4F6B61">Kiểm tra JWT một lần</p></div></div>
+<div style="display:flex;gap:28px;align-items:center"><svg width="64" height="64" viewBox="0 0 64 64" aria-label="Khoá nội bộ"><g transform="scale(2.6667)" fill="none" stroke="#2F6B5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></g></svg><div style="display:flex;flex-direction:column;gap:6px"><h3 style="font-size:32px;font-weight:700">X-Internal-Key</h3><p style="font-size:26px;color:#4F6B61">Gọi nội bộ, thiếu khoá bị chặn</p></div></div>
+<div style="display:flex;gap:28px;align-items:center"><svg width="64" height="64" viewBox="0 0 64 64" aria-label="Saga"><g transform="scale(2.6667)" fill="none" stroke="#2F6B5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6.5h4a3 3 0 0 1 3 3V14"/></g></svg><div style="display:flex;flex-direction:column;gap:6px"><h3 style="font-size:32px;font-weight:700">Saga điều phối</h3><p style="font-size:26px;color:#4F6B61">Lỗi giữa chừng thì hoàn tiền</p></div></div>
+</div>
+<img src="/_blob/9d2f6cc1f7d46020d81e0de6c46300d2" alt="Sơ đồ tuần tự: giai đoạn 1 tạo giao dịch, giữ chỗ học phí, sinh OTP, gửi email; giai đoạn 2 xác nhận OTP, giữ chỗ lại, trừ tiền, đánh dấu đã thanh toán, nếu thất bại thì hoàn tiền và bỏ giữ chỗ" style="width:903px;height:724px;object-fit:contain;background:#FBFCFB;border:1px solid #C9D6CE;border-radius:20px">
+</div>
+<aside>Sơ đồ tuần tự: ai gọi ai, theo thứ tự nào. Lý do chọn: KichBanNoi.pdf.</aside>
+</section>

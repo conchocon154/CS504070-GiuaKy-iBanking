@@ -1,0 +1,56 @@
+@page { size: A4; margin: 18mm 18mm 20mm; }
+* { box-sizing: border-box; }
+body {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 11pt;
+  line-height: 1.55;
+  color: #1e3a32;
+  margin: 0;
+}
+h1 { font-size: 22pt; margin: 0 0 4pt; letter-spacing: -0.3pt; }
+.sub { color: #5f7a70; margin: 0 0 18pt; }
+h2 {
+  font-size: 13.5pt;
+  margin: 20pt 0 8pt;
+  padding-bottom: 4pt;
+  border-bottom: 1.2pt solid #1e3a32;
+  break-after: avoid;
+}
+h3 { font-size: 11.5pt; margin: 14pt 0 4pt; break-after: avoid; }
+p { margin: 0 0 7pt; }
+ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+li { margin-bottom: 3pt; }
+code {
+  font-family: Menlo, 'Courier New', monospace;
+  font-size: 9.5pt;
+  background: #eef3f0;
+  padding: 0.5pt 3pt;
+  border-radius: 3pt;
+}
+pre {
+  font-family: Menlo, 'Courier New', monospace;
+  font-size: 9.2pt;
+  line-height: 1.45;
+  background: #1e3a32;
+  color: #eef3f0;
+  padding: 9pt 11pt;
+  border-radius: 5pt;
+  margin: 0 0 9pt;
+  white-space: pre-wrap;
+  break-inside: avoid;
+}
+table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; font-size: 10pt; break-inside: avoid; }
+th { text-align: left; font-weight: 600; border-bottom: 1.2pt solid #1e3a32; padding: 4pt 6pt; }
+td { border-bottom: 0.6pt solid #c9d6ce; padding: 4pt 6pt; vertical-align: top; }
+.note { border-left: 2.5pt solid #1e3a32; padding: 2pt 0 2pt 9pt; margin: 6pt 0 10pt; color: #4f6b61; }
+.slide { break-inside: avoid; margin: 0 0 14pt; padding: 10pt 12pt; border: 0.8pt solid #c9d6ce; border-radius: 6pt; }
+.slide-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6pt; }
+.slide-head b { font-size: 12pt; }
+.slide-head span { color: #5f7a70; font-size: 9.5pt; white-space: nowrap; }
+.cue { color: #4f6b61; font-size: 9.8pt; margin-top: 4pt; }
+.cue::before { content: '→ '; }
+.qa { break-inside: avoid; margin-bottom: 9pt; }
+.qa b { display: block; margin-bottom: 2pt; }
+.step { display: inline-block; min-width: 16pt; font-weight: 700; }
+.why { margin-top: 6pt; padding: 7pt 10pt; background: #eef3f0; border-radius: 5pt; }
+.why b { color: #2f6b5a; }

@@ -1,0 +1,10 @@
+{
+  "name": "ibanking-slides-pptx",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "pptxgenjs": "^4.0.1",
+    "puppeteer-core": "^25.11.0"
+  }
+}

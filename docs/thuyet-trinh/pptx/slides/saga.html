@@ -1,0 +1,18 @@
+<section id="saga" data-transition="fade" style="background:#F3F6F4;color:#1E3A32;font-family:'Be Vietnam Pro', Arial, sans-serif;padding:72px 96px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#5F7A70">03 · Transaction</p>
+<h2 style="font-size:64px;font-weight:700;line-height:1.15">Saga và trạng thái giao dịch</h2>
+<p style="font-size:30px;line-height:1.4;color:#4F6B61">Lỗi ở bước nào cũng được hoàn tác. Giao dịch không bao giờ treo giữa chừng.</p>
+</div>
+<div style="display:flex;gap:48px;flex:1;align-items:center">
+<div style="width:504px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;gap:24px;align-items:center;padding:20px 28px;background:#E6EDE9;border-radius:20px"><svg width="56" height="56" viewBox="0 0 56 56" aria-label="Giữ chỗ"><g transform="scale(2.3333)" fill="none" stroke="#2F6B5A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></g></svg><p style="font-size:30px;font-weight:700">1 · Giữ chỗ</p></div>
+<div style="display:flex;gap:24px;align-items:center;padding:24px 28px;background:#E6EDE9;border-radius:20px"><svg width="56" height="56" viewBox="0 0 56 56" aria-label="Trừ tiền"><g transform="scale(2.3333)" fill="none" stroke="#2F6B5A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></g></svg><p style="font-size:30px;font-weight:700">2 · Trừ tiền</p></div>
+<div style="display:flex;gap:24px;align-items:center;padding:24px 28px;background:#E6EDE9;border-radius:20px"><svg width="56" height="56" viewBox="0 0 56 56" aria-label="Đánh dấu đã thanh toán"><g transform="scale(2.3333)" fill="none" stroke="#2F6B5A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></g></svg><p style="font-size:30px;font-weight:700">3 · Đánh dấu PAID</p></div>
+<div style="display:flex;gap:24px;align-items:center;padding:24px 28px;border:2px dashed #A9BDB4;border-radius:20px"><svg width="56" height="56" viewBox="0 0 56 56" aria-label="Hoàn tiền"><g transform="scale(2.3333)" fill="none" stroke="#2F6B5A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></g></svg><p style="font-size:30px;color:#4F6B61">Lỗi → hoàn tiền</p></div>
+<div style="display:flex;gap:24px;align-items:center;padding:24px 28px;border:2px dashed #A9BDB4;border-radius:20px"><svg width="56" height="56" viewBox="0 0 56 56" aria-label="Chạy lại"><g transform="scale(2.3333)" fill="none" stroke="#2F6B5A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g></svg><p style="font-size:30px;color:#4F6B61">Chạy lại sau 30 giây</p></div>
+</div>
+<img src="/_blob/656bcd253f7738122cb30181b1bdece0" alt="Sơ đồ trạng thái giao dịch: PENDING_OTP sang PROCESSING khi OTP đúng, sang CANCELLED khi huỷ, EXPIRED khi OTP hết hạn, FAILED khi sai OTP 5 lần; PROCESSING sang SUCCESS hoặc FAILED, có vòng lặp chạy lại saga khi service tạm lỗi" style="width:1158px;height:724px;object-fit:contain;background:#FBFCFB;border:1px solid #C9D6CE;border-radius:20px">
+</div>
+<aside>Ba bước saga bên trái; vòng đời giao dịch bên phải. Lý do chọn sơ đồ trạng thái: KichBanNoi.pdf.</aside>
+</section>

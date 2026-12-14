@@ -1,0 +1,17 @@
+{
+  "v": 4,
+  "createdOnFiles": { "v": 1, "at": "2026-11-09T09:55:00+07:00" },
+  "lists": "css",
+  "title": "iBanking – Báo cáo giữa kỳ",
+  "order": ["cover", "tong-quan", "use-case", "erd", "kien-truc", "services", "giao-tiep", "otp", "dong-thoi-1", "dong-thoi-2", "chan-trung", "saga", "kiem-thu", "demo", "vd-1", "vd-2", "vd-3", "ket-qua", "hoi-dap"],
+  "sections": {
+    "s1": { "description": "Tổng quan: bài toán, nghiệp vụ và chức năng chính", "start": "cover" },
+    "s2": { "description": "Phân tích và thiết kế: Use Case, ERD, kiến trúc và trách nhiệm từng service", "start": "use-case" },
+    "s3": { "description": "Giải pháp kỹ thuật: giao tiếp giữa service, OTP, transaction và concurrency", "start": "giao-tiep" },
+    "s4": { "description": "Demo, kết quả đóng học phí cho 3 sinh viên và hỏi đáp", "start": "demo" }
+  },
+  "faces": {
+    "be-vietnam-pro": { "family": "Be Vietnam Pro", "href": "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" },
+    "jetbrains-mono": { "family": "JetBrains Mono", "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" }
+  }
+}

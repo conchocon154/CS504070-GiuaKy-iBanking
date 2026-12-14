@@ -1,0 +1,12 @@
+<section id="kien-truc" data-transition="fade" style="background:#F3F6F4;color:#1E3A32;font-family:'Be Vietnam Pro', Arial, sans-serif;padding:72px 96px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#5F7A70">02 · Thiết kế</p>
+<h2 style="font-size:64px;font-weight:700;line-height:1.15">Kiến trúc Microservices</h2>
+<p style="font-size:30px;line-height:1.4;color:#4F6B61">Sáu service chạy độc lập, mỗi service một database riêng.</p>
+</div>
+<div style="display:flex;gap:48px;flex:1;align-items:center">
+<img src="/_blob/117f6e4d1a55ee4255c63e7632870e8a" alt="Kiến trúc: trình duyệt React gọi API Gateway cổng 8000; gateway gọi identity, account, tuition, payment; payment gọi nội bộ identity, account, tuition, notification; notification gửi SMTP tới Gmail; mỗi service có database PostgreSQL riêng" style="width:1239px;height:724px;object-fit:contain;background:#FBFCFB;border:1px solid #C9D6CE;border-radius:20px">
+<div style="flex:1;display:flex;flex-direction:column;gap:40px"><div style="display:flex;gap:24px;align-items:center"><svg width="52" height="52" viewBox="0 0 52 52" aria-label="Một cửa vào"><g transform="scale(2.1667)" fill="none" stroke="#2F6B5A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></g></svg><p style="font-size:30px;line-height:1.35">Trình duyệt chỉ gọi<br>API Gateway</p></div><div style="display:flex;gap:24px;align-items:center"><svg width="52" height="52" viewBox="0 0 52 52" aria-label="Điều phối"><g transform="scale(2.1667)" fill="none" stroke="#2F6B5A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6.5h4a3 3 0 0 1 3 3V14"/></g></svg><p style="font-size:30px;line-height:1.35">payment điều phối<br>các service còn lại</p></div></div>
+</div>
+<aside>Client chỉ gọi gateway; payment-service điều phối. Lý do chọn sơ đồ: KichBanNoi.pdf.</aside>
+</section>

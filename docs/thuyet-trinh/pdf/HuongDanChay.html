@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Hướng dẫn chạy</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<h1>Hướng dẫn chạy</h1>
+<p class="sub">Phân hệ đóng học phí iBanking · CS504070 · Lê Minh Đăng 520K0108 · Bùi Quang Huy 523V0002</p>
+
+<p>Mã nguồn nằm trong thư mục <code>ma-nguon</code> của file zip. Giải nén ra, mở terminal (Windows: PowerShell) tại thư mục đó. Mọi lệnh bên dưới chạy trong thư mục này.</p>
+
+<h2>1. Tạo file cấu hình .env</h2>
+<p>File <code>.env</code> chứa khoá bí mật và mật khẩu Gmail nên không có trong zip. Tạo từ file mẫu:</p>
+<pre>cp .env.example .env          # macOS, Linux
+copy .env.example .env        # Windows</pre>
+<p>Để nguyên file mẫu là chạy được ngay. Khi đó hệ thống <b>không gửi email</b>: nội dung email, kể cả mã OTP, được in ra log của notification-service. Muốn gửi OTP qua Gmail thật thì làm thêm mục 4.</p>
+
+<h2>2. Cách A: chạy bằng Docker (nhanh nhất, mọi hệ điều hành)</h2>
+<p>Cần Docker Desktop đang chạy. Sau khi có file <code>.env</code>:</p>
+<pre>docker compose up --build</pre>
+<p>Lần đầu mất vài phút để tải image và build. Docker tự dựng PostgreSQL, nạp dữ liệu mẫu và chạy sáu service. Mở <code>http://localhost:8000</code>.</p>
+<ul>
+<li>Xem mã OTP khi chưa cấu hình Gmail: <code>docker compose logs -f notification</code>.</li>
+<li>Dừng: Ctrl+C rồi <code>docker compose down</code>. Thêm <code>-v</code> nếu muốn xoá luôn dữ liệu.</li>
+<li>Cách này đã chạy thử với Docker 29 trên macOS.</li>
+</ul>
+
+<h2>3. Cách B: chạy trực tiếp trên máy</h2>
+<h3>Cài phần mềm</h3>
+<table>
+<tr><th style="width:24%">Phần mềm</th><th>Ghi chú</th></tr>
+<tr><td>Python 3.11 trở lên</td><td>Đã chạy với 3.13</td></tr>
+<tr><td>PostgreSQL 15 trở lên</td><td>macOS: <code>brew install postgresql@17</code> rồi <code>brew services start postgresql@17</code>. Windows: bộ cài ở postgresql.org, nhớ mật khẩu user <code>postgres</code></td></tr>
+<tr><td>Node.js 20 trở lên</td><td>Chỉ cần khi sửa giao diện. Bản build sẵn đã nằm trong <code>frontend/dist</code></td></tr>
+</table>
+<h3>Tạo user cho cơ sở dữ liệu (một lần)</h3>
+<pre>psql -U postgres -d postgres -c "CREATE ROLE ibanking LOGIN PASSWORD 'ibanking' CREATEDB;"</pre>
+<p>Trên macOS cài bằng Homebrew thì bỏ <code>-U postgres</code>. User và mật khẩu này khớp với <code>PG_USER</code>, <code>PG_PASSWORD</code> trong <code>.env</code>.</p>
+<h3>Cài thư viện Python và nạp dữ liệu</h3>
+<pre># macOS, Linux
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m scripts.init_db
+
+# Windows
+py -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python -m scripts.init_db</pre>
+<p><code>init_db</code> tạo 5 database và dữ liệu mẫu: 3 tài khoản, 9 sinh viên, 18 khoản học phí (hai học kỳ), 10 giao dịch mẫu. Chạy lại bất cứ lúc nào để đưa dữ liệu về ban đầu; thêm <code>--truncate</code> thì chạy được cả khi hệ thống đang chạy.</p>
+<h3>Khởi động</h3>
+<pre>.venv/bin/python -m scripts.run_all          # macOS, Linux
+.venv\Scripts\python -m scripts.run_all      # Windows</pre>
+<p>Lệnh này chạy 6 tiến trình (gateway cổng 8000, các service cổng 8001–8005), log mỗi service một màu. Mở <code>http://localhost:8000</code>; tài liệu API ở <code>http://localhost:8000/docs</code>. Ctrl+C để tắt tất cả.</p>
+<div class="note">Cách B mới chạy thử trên macOS. Trên Windows mà <code>run_all</code> gặp lỗi thì dùng Cách A (Docker).</div>
+<h3>Chạy bộ test</h3>
+<pre>.venv/bin/python -m pytest</pre>
+<p>Bộ test tự dựng hệ thống riêng ở cổng 9000–9005 trên các database <code>*_test</code>, không đụng dữ liệu demo. Kết quả mong đợi: 23 passed.</p>
+
+<h2>4. Gửi OTP qua Gmail thật (tuỳ chọn)</h2>
+<ol>
+<li>Bật xác minh 2 bước cho Gmail của bạn.</li>
+<li>Vào <code>myaccount.google.com/apppasswords</code>, tạo mật khẩu ứng dụng (tên tuỳ ý, ví dụ "iBanking Demo"), chép 16 ký tự.</li>
+<li>Sửa trong <code>.env</code>, mật khẩu viết liền, bỏ dấu cách:</li>
+</ol>
+<pre>SMTP_USER=ten.ban@gmail.com
+SMTP_PASSWORD=abcdefghijklmnop
+SEED_EMAIL=ten.ban@gmail.com</pre>
+<p>Chạy lại <code>init_db</code> (hoặc <code>docker compose down -v</code> rồi <code>up</code> lại). Mọi tài khoản mẫu sẽ nhận OTP ở <code>ten.ban+tentaikhoan@gmail.com</code>, tức là cùng về hộp thư của bạn. Không gửi file <code>.env</code> có mật khẩu cho người khác.</p>
+
+<h2>5. Dữ liệu dùng khi demo</h2>
+<p>Chỉ có ba tài khoản người nộp tiền. Mật khẩu chung: <code>Demo@123</code>.</p>
+<table>
+<tr><th style="width:24%">Tài khoản</th><th style="width:22%">Số dư</th><th>Dùng để</th></tr>
+<tr><td><code>nguyenvana</code> · Nguyễn Văn A</td><td>50.000.000 đ</td><td>Thanh toán chính, có sẵn lịch sử đủ trạng thái; kịch bản 1 của script</td></tr>
+<tr><td><code>lethib</code> · Lê Thị B</td><td>20.000.000 đ</td><td>Số dư không đủ; người thứ hai cùng thanh toán một MSSV</td></tr>
+<tr><td><code>tranc</code> · Trần C</td><td>8.000.000 đ</td><td>Thử email trước buổi báo cáo; kịch bản 3 và 4 của script</td></tr>
+</table>
+<table>
+<tr><th style="width:24%">MSSV</th><th style="width:22%">Học phí</th><th>Dùng để</th></tr>
+<tr><td><code>520H0321</code></td><td>17.800.000 đ</td><td>Đã đóng: nút xác nhận bị khoá</td></tr>
+<tr><td><code>524K0006</code></td><td>21.500.000 đ</td><td>Thân Vũ Gia Khiêm · ví dụ 3: lớn hơn số dư của <code>lethib</code>; <code>nguyenvana</code> đóng ở bước 4</td></tr>
+<tr><td><code>520K0108</code></td><td>18.750.000 đ</td><td>Lê Minh Đăng · ví dụ 1: <code>nguyenvana</code> đóng, có OTP</td></tr>
+<tr><td><code>523V0002</code></td><td>16.800.000 đ</td><td>Bùi Quang Huy · ví dụ 2: hai người cùng đóng, <code>lethib</code> đóng nốt</td></tr>
+<tr><td><code>521K0999</code></td><td>7.500.000 đ</td><td>Khoản rẻ nhất, cả ba người đều đủ tiền: kịch bản 2 và 4 của script</td></tr>
+</table>
+<p>Tên, số điện thoại và MSSV trong dữ liệu mẫu đều do nhóm tự đặt để demo, trừ ba sinh viên dùng làm ví dụ đóng tiền: hai thành viên nhóm (520K0108, 523V0002) và Thân Vũ Gia Khiêm (524K0006).</p>
+
+<h2>6. Demo (5 phút)</h2>
+<p>Mở sẵn: một cửa sổ trình duyệt thường đăng nhập <code>nguyenvana</code>, một cửa sổ ẩn danh đăng nhập <code>lethib</code>, hộp Gmail (hoặc log notification), một terminal thứ hai ở thư mục mã nguồn.</p>
+<h3><span class="step">1</span>Tra cứu và điều kiện · 1 phút</h3>
+<ol>
+<li><code>nguyenvana</code>: nhóm <b>a. Người nộp tiền</b> lấy từ tài khoản, không sửa được.</li>
+<li>Gõ MSSV <code>520H0321</code>: báo <b>Đã thanh toán</b>, nút xác nhận khoá.</li>
+<li><code>lethib</code>: gõ <code>524K0006</code> (Thân Vũ Gia Khiêm, 21.500.000 đ). Số dư sau giao dịch âm, nút khoá kèm lý do.</li>
+</ol>
+<h3><span class="step">2</span>Script đồng thời · 1 phút</h3>
+<pre>.venv/bin/python -m scripts.demo_dong_thoi      # Windows: .venv\Scripts\python ...</pre>
+<p>Chạy <b>trước</b> phần thanh toán: kịch bản 1 cần Nguyễn Văn A còn đủ 50 triệu cho 5 khoản. Script chỉ dùng ba tài khoản mẫu:</p>
+<ol>
+<li>Nguyễn Văn A gửi 5 yêu cầu cho 5 sinh viên cùng lúc: 1 được tạo, 4 bị từ chối, chưa trừ tiền.</li>
+<li>Cả ba người cùng đóng <code>521K0999</code>: 1 giữ được chỗ, 2 bị từ chối, không ai mất tiền.</li>
+<li>Mười lệnh trừ 3 triệu cùng lúc trên tài khoản Trần C (8 triệu): đúng 2 lệnh qua, số dư không âm.</li>
+</ol>
+<p>Script tự huỷ giao dịch và hoàn tiền sau mỗi kịch bản. Script cần Cách B (chạy trực tiếp), vì nó kết nối thẳng vào PostgreSQL trên máy.</p>
+<h3><span class="step">3</span>Thanh toán với OTP · 2 phút</h3>
+<ol>
+<li><code>nguyenvana</code>: gõ <code>520K0108</code> (Lê Minh Đăng, 18.750.000 đ), tích đồng ý điều khoản, bấm <b>Xác nhận giao dịch</b>.</li>
+<li>Màn hình OTP có đồng hồ đếm ngược 5 phút và số lần nhập còn lại.</li>
+<li>Nhập sai <code>000000</code>: "Mã OTP không đúng. Còn 4 lần". Nhập mã đúng: <b>Thanh toán thành công</b>, số dư còn 31.250.000 đ.</li>
+<li>Xem email xác nhận và tab <b>Lịch sử giao dịch</b>.</li>
+</ol>
+<h3><span class="step">4</span>Hai người, một MSSV · 1 phút</h3>
+<ol>
+<li>Cả hai cửa sổ gõ <code>523V0002</code> (Bùi Quang Huy, 16.800.000 đ) và tích đồng ý.</li>
+<li><code>nguyenvana</code> bấm xác nhận trước, vào màn hình OTP, không nhập.</li>
+<li><code>lethib</code> bấm xác nhận: bị từ chối, khoản học phí đang được thanh toán, nút khoá.</li>
+<li><code>nguyenvana</code> bấm <b>Huỷ giao dịch</b>: trong 5 giây, cửa sổ <code>lethib</code> tự mở khoá lại.</li>
+<li><code>lethib</code> bấm xác nhận, nhập OTP: thanh toán thành công, số dư còn 3.200.000 đ. Cả hai thành viên nhóm đã đóng học phí.</li>
+</ol>
+<h3><span class="step">5</span>Đóng cho sinh viên thứ ba · 30 giây</h3>
+<ol>
+<li><code>nguyenvana</code>: gõ <code>524K0006</code> (Thân Vũ Gia Khiêm), tích đồng ý, xác nhận, nhập OTP.</li>
+<li>Thanh toán thành công, số dư còn 9.750.000 đ. Ba sinh viên ví dụ đều đã đóng học phí.</li>
+</ol>
+<p>Còn thời gian thì chạy thêm kịch bản 4 (<code>demo_dong_thoi 4</code>): Trần C đóng thật cho <code>521K0999</code> và bấm xác nhận 5 lần cùng lúc với cùng OTP, tiền chỉ bị trừ một lần.</p>
+
+<h2>7. Khi có sự cố</h2>
+<table>
+<tr><th style="width:32%">Sự cố</th><th>Xử lý</th></tr>
+<tr><td>OTP không về Gmail</td><td>Bấm <b>Gửi lại mã</b>. Kiểm tra lại <code>SMTP_USER</code>, <code>SMTP_PASSWORD</code> (16 chữ, không dấu cách). Cuối cùng: để trống <code>SMTP_USER</code>, khởi động lại, lấy OTP trong log.</td></tr>
+<tr><td><code>run_all</code> báo một service dừng</td><td>Thường do PostgreSQL chưa chạy hoặc chưa tạo user <code>ibanking</code> (mục 3).</td></tr>
+<tr><td>Cổng 8000 bận</td><td>Tắt chương trình đang dùng cổng 8000 (macOS: <code>lsof -i :8000</code>).</td></tr>
+<tr><td>Giao diện cũ sau khi build lại</td><td>Tải lại trang bỏ cache (Cmd/Ctrl+Shift+R).</td></tr>
+<tr><td>Dữ liệu lộn xộn sau khi tập</td><td><code>python -m scripts.init_db --truncate</code> (qua <code>.venv</code>)</td></tr>
+<tr><td>Giao dịch treo ở màn hình OTP</td><td>Bấm <b>Huỷ giao dịch</b>, hoặc chờ 5 phút hệ thống tự huỷ.</td></tr>
+</table>
+
+<h2>8. Mở mã nguồn khi thầy hỏi</h2>
+<table>
+<tr><th style="width:30%">Thầy hỏi về</th><th style="width:34%">File</th><th>Chỗ cần chỉ</th></tr>
+<tr><td>Khoá dòng khi trừ tiền</td><td><code>services/account/main.py</code></td><td>hàm <code>debit</code></td></tr>
+<tr><td>Hoàn tiền (bù trừ)</td><td><code>services/account/main.py</code></td><td>hàm <code>refund</code></td></tr>
+<tr><td>Giữ chỗ học phí</td><td><code>services/tuition/main.py</code></td><td>hàm <code>lock</code></td></tr>
+<tr><td>Đánh dấu đã thanh toán</td><td><code>services/tuition/main.py</code></td><td>hàm <code>mark_paid</code></td></tr>
+<tr><td>Tạo giao dịch</td><td><code>services/payment/main.py</code></td><td>hàm <code>create_payment</code></td></tr>
+<tr><td>Xác nhận OTP</td><td><code>services/payment/main.py</code></td><td>hàm <code>confirm</code></td></tr>
+<tr><td>Saga</td><td><code>services/payment/main.py</code></td><td>hàm <code>_process</code></td></tr>
+<tr><td>Tiến trình nền</td><td><code>services/payment/main.py</code></td><td>hàm <code>_sweeper</code></td></tr>
+<tr><td>Sinh và băm OTP</td><td><code>services/payment/otp.py</code></td><td><code>hash_code</code>, <code>issue</code></td></tr>
+<tr><td>Kiểm tra JWT</td><td><code>services/gateway/main.py</code></td><td><code>authenticated_user</code></td></tr>
+<tr><td>Chặn gọi thẳng service</td><td><code>services/common/internal.py</code></td><td><code>require_internal</code></td></tr>
+<tr><td>Ràng buộc trong CSDL</td><td><code>db/payment.sql</code>, <code>db/account.sql</code>, <code>db/tuition.sql</code></td><td>các dòng <code>UNIQUE</code>, <code>CHECK</code></td></tr>
+<tr><td>Test đồng thời</td><td><code>tests/test_concurrency.py</code></td><td>chạy <code>pytest</code></td></tr>
+</table>
+</body>
+</html>
